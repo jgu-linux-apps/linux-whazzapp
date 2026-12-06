@@ -133,7 +133,7 @@ let photosApp = null, picking = false;  // wykryty linux-icloud-photos; trwa wyb
 const startHidden = process.argv.includes('--hidden') && settings.startMinimized;
 const asset = (f) => path.join(__dirname, 'assets', f);
 
-if (!app.requestSingleInstanceLock()) { app.quit(); }
+if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 app.on('second-instance', () => showWindow());
 
 function showWindow() {
