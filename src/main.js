@@ -275,10 +275,40 @@ async function layoutDiag() {
   }
 }
 
+// Electron picks the tray protocol once, when the Tray is created: with no StatusNotifierWatcher on the bus
+// (right after login, before Ubuntu AppIndicators is up, or while it reloads) it falls back to an old XEmbed
+// icon and never switches. So we watch the watcher's bus name and re-create the tray whenever it gets a new
+// owner that our tray was not created with.
+const SNI_WATCHER = 'org.kde.StatusNotifierWatcher';
+let trayOwner = null, sniMonitor = null;
+function sniOwner() {
+  try {
+    return require('child_process').execFileSync('gdbus', ['call', '--session', '--dest', 'org.freedesktop.DBus',
+      '--object-path', '/org/freedesktop/DBus', '--method', 'org.freedesktop.DBus.GetNameOwner', SNI_WATCHER],
+      { timeout: 2000, stdio: ['ignore', 'pipe', 'ignore'] }).toString().match(/'([^']+)'/)[1];
+  } catch { return null; }
+}
 function buildTray() {
+  if (tray) { try { tray.destroy(); } catch {} tray = null; }
+  trayOwner = sniOwner();
   tray = new Tray(trayImage());
   tray.on('click', toggleWindow);
   refreshTray();
+}
+function watchSniWatcher() {
+  let buf = '';
+  try {
+    sniMonitor = require('child_process').spawn('gdbus', ['monitor', '--session', '--dest', SNI_WATCHER],
+      { stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch { return; }
+  sniMonitor.on('error', () => {});
+  sniMonitor.stdout.on('data', (d) => {
+    buf += d; const lines = buf.split('\n'); buf = lines.pop();
+    for (const l of lines) {
+      const m = l.match(/^The name \S+ is owned by (\S+)/);
+      if (m && m[1] !== trayOwner && !quitting) setTimeout(() => { if (!quitting && sniOwner() !== trayOwner) buildTray(); }, 500);
+    }
+  });
 }
 
 function refreshTray() {
@@ -615,11 +645,12 @@ app.whenReady().then(() => {
   photosApp = (() => { try { return photos.detect(); } catch { return null; } })();
   createWindow();
   buildTray();
+  watchSniWatcher();
   applyAppIcon();
   applyAutostart();
   startIconHelper();
   app.on('activate', showWindow);
 });
 
-app.on('before-quit', () => { quitting = true; });
+app.on('before-quit', () => { quitting = true; if (sniMonitor) { try { sniMonitor.kill(); } catch {} } });
 app.on('window-all-closed', () => { /* zostajemy w tray */ });

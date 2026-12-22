@@ -6,7 +6,7 @@ with its own icon, a system tray icon and an automatic light/dark theme.
 Created by: JGu  
 Supported by Claude
 
-**Version:** 1.3.15 · **License:** Freeware License (No Modifications), see `LICENSE` · **Platform:** Ubuntu (GNOME), x86_64
+**Version:** 1.3.16 · **License:** Freeware License (No Modifications), see `LICENSE` · **Platform:** Ubuntu (GNOME), x86_64
 
 > This project is not affiliated with WhatsApp or Meta. The icon is original and contains
 > no WhatsApp logo. The app loads the official `web.whatsapp.com` site, so it works as long
@@ -177,6 +177,7 @@ User data: `~/.config/linux-whazzapp` (session and `settings.json`).
 
 ## Version history
 
+- **1.3.16** the tray icon is always a proper GNOME (AppIndicator) icon, also right after login: when the tray service starts after the app, or restarts later, the app re-creates its tray icon instead of being left with an old-style XEmbed icon without a menu.
 - **1.3.15** starting the app while it already runs no longer shows a second tray icon for a moment: the second copy now quits right away instead of building its window and tray first.
 - **1.3.14** Aurora title bar looks like the rest of the series (Linux iMessage): the window gets the Aurora background (dark: two soft cyan and violet glows on #0c0e1a, light: lavender to blue to pink gradient) and the bar is almost transparent with a thin bottom line, so the cyan glow shows through it. The System theme is unchanged.
 - **1.3.13** notifications disappear from the GNOME notification list after a click (and when the chat is read or nothing is unread any more): the app now shows them itself through D-Bus and closes them, because GNOME kept clicked Chromium notifications in the list. GNOME shows the name "Linux WhazzApp" in notifications, the dock and the app grid instead of "linux-whazzapp". The dark tray icon has no gradient rim any more, like the app icon.
